@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>這是預設標題</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+      crossorigin="anonymous"
+    />
+    <style>
+      body {
+        background-color: #f8f9fa;
+        padding-top: 50px;
+      }
+      .todo-card {
+        max-width: 500px;
+        margin: 0 auto;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border-radius: 10px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="card todo-card p-4">
+        <!-- 1. 待辦清單標題 -->
+        <h2 class="todo-title text-center mb-4">這是預設標題</h2>
+
+        <!-- 2. 新增項目的輸入框 -->
+        <div class="input-group mb-3">
+          <input
+            type="text"
+            id="new-todo-input"
+            class="form-control"
+            placeholder="輸入新的待辦事項..."
+          />
+          <button class="btn btn-primary" type="button" id="add-todo-btn">
+            新增
+          </button>
+        </div>
+
+        <!-- 3. 待辦清單容器 (JS 會把項目塞進這裡) -->
+        <div class="todo-container d-flex flex-column gap-2"></div>
+      </div>
+    </div>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+      crossorigin="anonymous"
+    ></script>
+    <script>
+      const myTodo = {
+        title: "我的待辦清單",
+        items: [
+          {
+            id: 1,
+            content: "項目1",
+            isDone: true,
+          },
+          {
+            id: 2,
+            content: "項目2",
+            isDone: true,
+          },
+          {
+            id: 3,
+            content: "項目3",
+            isDone: true,
+          },
+        ],
+      };
+
+      const title = document.querySelector(".todo-title");
+      const newTodoInput = document.querySelector("#new-todo-input");
+      const addTodoBtn = document.querySelector("#add-todo-btn");
+
+      const todoContent = document.querySelector(".todo-container");
+      title.textContent = myTodo.title;
+
+      function renderTodoList() {
+        todoContent.innerHTML = ""; //青空
+
+        for (let item of myTodo.items) {
+          const todoItem = document.createElement("div");
+          todoItem.classList.add(
+            "input-group",
+            "align-items-center",
+            "todo-item",
+          );
+
+          const todoCheck = document.createElement("div");
+          todoCheck.classList.add("form-check");
+          const checkInput = document.createElement("input");
+          checkInput.classList.add("form-check-input");
+          checkInput.setAttribute("type", "checkbox");
+
+          checkInput.checked = item.isDone;
+
+          checkInput.addEventListener("change", () => {
+            item.isDone = checkInput.checked;
+          });
+          todoCheck.append(checkInput);
+
+          const contentInput = document.createElement("input");
+          contentInput.classList.add("form-control");
+          contentInput.setAttribute("type", "text");
+          contentInput.value = item.content;
+
+          contentInput.addEventListener("input", (e) => {
+            item.content = e.target.value;
+          });
+
+          todoItem.append(todoCheck, contentInput);
+          todoContent.append(todoItem);
+        }
+      }
+      // 1. 定義新增待辦事項的邏輯
+      function addTodo() {
+        // 取得輸入框的文字，並用 trim() 清除前後空白
+        const text = newTodoInput.value.trim();
+
+        // 檢查如果沒有輸入內容，就跳出警告並停止執行
+        if (text === "") {
+          alert("請輸入待辦事項內容！");
+          return;
+        }
+
+        // 產生一筆新的項目物件
+        const newItem = {
+          id: Date.now(), // 使用時間戳記當作不重複的 id
+          content: text,
+          isDone: false, // 新增的事項預設為「未完成」
+        };
+
+        // 將新項目推入資料陣列中
+        myTodo.items.push(newItem);
+
+        // 清空輸入框，方便使用者輸入下一條
+        newTodoInput.value = "";
+
+        // 重新渲染畫面，這時候畫面就會刷出剛加入的新項目！
+        renderTodoList();
+      }
+
+      // 2. 綁定事件：當點擊新增按鈕時執行
+      addTodoBtn.addEventListener("click", addTodo);
+
+      // 3. 綁定事件：當在輸入框內按下鍵盤的 Enter 鍵時也執行
+      newTodoInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          addTodo();
+        }
+      });
+
+      // 4. 網頁開啟時，首次初始化畫面
+      renderTodoList();
+    </script>
+  </body>
+</html>
